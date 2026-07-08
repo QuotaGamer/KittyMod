@@ -2,8 +2,9 @@
 Welcome to KittyMod's Github!
 This mod... like... does cool stuff, I guess! :3
 
-Currently being built for Minecraft 26.1.2, and Java 25
-Coded using IntelliJ IDEA Community Edition with OpenJDK 25
+
+Currently being built for Minecraft 26.1.2, and Java 25, and coded using IntelliJ IDEA Community Edition with OpenJDK 25
+
 
 To configure the mod's features, use `/kittymod config`. Everything is disabled by default, because you might not want all the features, and we don't know what you want. :3
 
