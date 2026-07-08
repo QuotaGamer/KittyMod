@@ -115,9 +115,9 @@ public class KittyMod implements ClientModInitializer {
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, source) ->
             dispatcher.register(ClientCommands.literal("kittymod")
-                    .then(ClientCommands.literal("Tests")
+                    .then(ClientCommands.literal("tests")
                             .then(ClientCommands.literal("RainbowMessage").executes(this::rainbowTest)))
-                    .then(ClientCommands.literal("Config").executes((ctx) -> {
+                    .then(ClientCommands.literal("config").executes((ctx) -> {
                         mc.execute(() -> mc.setScreen(new ConfigScreen(mc.screen)));
                         return 1;
                     }))
