@@ -11,7 +11,6 @@ public class ConfigClass {
     public boolean disableWhitespaceEnabled = false;
     public boolean hideDiscordWarningEnabled = false;
     public boolean hideFireSaleEnabled = false;
-    public boolean cancelInteractCooldown = false;
     public boolean Glassorite = false;
     public boolean debug = false;
 }

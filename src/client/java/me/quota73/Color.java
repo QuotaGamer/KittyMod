@@ -1,6 +1,6 @@
 package me.quota73;
 
-import net.minecraft.text.Style;
+import net.minecraft.network.chat.Style;
 
 public interface Color {
     public final int BLACK        = 0xFF000000; // 0
@@ -21,7 +21,5 @@ public interface Color {
     public final int YELLOW       = 0xFFFFFF55; // e
     public final int WHITE        = 0xFFFFFFFF; // f
 
-    public static Style toStyle(int rgb) {
-        return Style.EMPTY.withColor(rgb);
-    }
+    public static Style toStyle(int rgb) { return Style.EMPTY.withColor(rgb); }
 }

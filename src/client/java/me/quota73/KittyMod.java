@@ -5,25 +5,24 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextCodecs;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,8 +58,8 @@ public class KittyMod implements ClientModInitializer {
             "awoooo～", "grrrr..", "woof!", "bark! bark!",
             "*sniff sniff*", "wroof");
 
-    public static Text rainbow(String text) {
-        MutableText out = Text.empty();
+    public static Component rainbow(String text) {
+        MutableComponent out = Component.empty();
         int len = text.length();
         double mod = random.nextDouble(0.1, 4);
 
@@ -68,7 +67,7 @@ public class KittyMod implements ClientModInitializer {
             float hue = (float) (i * mod) / (float) len;
             int rgb = java.awt.Color.HSBtoRGB(hue, 1.0f, 1.0f);
 
-            out.append(Text.literal(String.valueOf(text.charAt(i)))
+            out.append(Component.literal(String.valueOf(text.charAt(i)))
                     .setStyle(Style.EMPTY.withColor(rgb)));
         }
         return out;
@@ -103,24 +102,23 @@ public class KittyMod implements ClientModInitializer {
             saveConfig();
         }
 
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
 
-        HudRenderCallback.EVENT.register((drawContext, renderTickCounter) -> {
+        HudElementRegistry.addLast(Objects.requireNonNull(Identifier.tryBuild("kittymod", "phoenix_cooldown")), (drawContext, ignored) -> {
             if (config.phoenixBarEnabled) {
-                int width = mc.getWindow().getScaledWidth();
+                int width = mc.getWindow().getGuiScaledWidth();
                 boolean active = cooldownRemaining.get() != 0L;
                 drawContext.fill(0, 0, width, 4, active ? Color.DARK_BLUE : Color.GREEN);
                 if (active) drawContext.fill(0, 0, Math.round((cooldownRemaining.get() / 60f) * width), 4, Color.DARK_RED);
             }
         });
 
-
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, source) ->
-            dispatcher.register(ClientCommandManager.literal("kittymod")
-                    .then(ClientCommandManager.literal("Tests")
-                            .then(ClientCommandManager.literal("RainbowMessage").executes(this::rainbowTest)))
-                    .then(ClientCommandManager.literal("Config").executes((ctx) -> {
-                        mc.execute(() -> mc.setScreen(new ConfigScreen(mc.currentScreen)));
+            dispatcher.register(ClientCommands.literal("kittymod")
+                    .then(ClientCommands.literal("Tests")
+                            .then(ClientCommands.literal("RainbowMessage").executes(this::rainbowTest)))
+                    .then(ClientCommands.literal("Config").executes((ctx) -> {
+                        mc.execute(() -> mc.setScreen(new ConfigScreen(mc.screen)));
                         return 1;
                     }))
             ));
@@ -134,23 +132,23 @@ public class KittyMod implements ClientModInitializer {
                 if (mc.player != null) {
                     new Thread(() -> {
                         safeSleep(250);
-                        mc.execute(() -> mc.player.networkHandler.sendChatCommand("lobby"));
+                        mc.execute(() -> mc.player.connection.sendCommand("lobby"));
                         safeSleep(500);
-                        mc.execute(() -> mc.player.networkHandler.sendChatCommand("lobby"));
+                        mc.execute(() -> mc.player.connection.sendCommand("lobby"));
                         safeSleep(1250);
-                        mc.execute(() -> mc.inGameHud.getChatHud().addMessage(Text.literal("§eYour SkyBlock Profile§c§l has been wiped§e as you or a co-op member was determined to be boosting."
+                        mc.execute(() -> mc.gui.getChat().addClientSystemMessage(Component.literal("§eYour SkyBlock Profile§c§l has been wiped§e as you or a co-op member was determined to be boosting."
                         + "\n§eIf you believe this to be in error, you can contact our support team: §b§nsupport.hypixel.net")));
                         safeSleep(350);
-                        mc.execute(() -> mc.player.networkHandler.sendChatCommand("limbo"));
+                        mc.execute(() -> mc.player.connection.sendCommand("limbo"));
                         safeSleep(3500);
                         isBanned = true;
                         banTime = Instant.now().getEpochSecond();
-                        mc.player.networkHandler.getConnection().disconnect(Text.literal("§cYou are temporarily banned for §f" + TimeFormat.secondsToFancy(KittyMod.banTime + 2591999 - Instant.now().getEpochSecond()) + "§c from this server!"
+                        mc.player.connection.getConnection().disconnect(Component.literal("§cYou are temporarily banned for §f" + TimeFormat.secondsToFancy(KittyMod.banTime + 2591999 - Instant.now().getEpochSecond()) + "§c from this server!"
                                 + "\n\n§7Reason: §fCheating through the use of unfair game advantages.\n§fFind out more: §b§nhttps://www.hypixel.net/appeal\n\n§7Ban ID: §f#" + KittyMod.banID + "\n§7Sharing your Ban ID may affect the processing of your appeal!"));
                     }).start();
                 } return true;
-            } return (!config.disableWhitespaceEnabled || !List.of("  ", " ", "{\"text\":\"\",\"extra\":[\" \"],\"italic\":false}", "{\"text\":\"\",\"extra\":[\"  \"],\"italic\":false}").contains(gson.toJson(TextCodecs.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow())))
-                    && (!config.hideFireSaleEnabled || !text.contains(Text.literal("§c§lFIRE SALE")));
+            } return (!config.disableWhitespaceEnabled || !List.of("  ", " ", "{\"text\":\"\",\"extra\":[\" \"],\"italic\":false}", "{\"text\":\"\",\"extra\":[\"  \"],\"italic\":false}").contains(gson.toJson(ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow())))
+                    && (!config.hideFireSaleEnabled || !text.contains(Component.literal("§c§lFIRE SALE")));
         });
 
         ClientReceiveMessageEvents.MODIFY_GAME.register((text, ignored) -> {
@@ -168,26 +166,26 @@ public class KittyMod implements ClientModInitializer {
             if (text.getString().equals("Your Phoenix Pet saved you from certain death!")) {
                 if (config.phoenixBarEnabled) cooldownRemaining.set(60L);
 
-                if (config.phoenixMessageEnabled) return Text.literal("§eYour §cPhoenix Pet§e saved you from Epstein's Island!");
+                if (config.phoenixMessageEnabled) return Component.literal("§eYour §cPhoenix Pet§e saved you from Epstein's Island!");
             }
 
-            String jsonText = gson.toJson(TextCodecs.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow());
+            String jsonText = gson.toJson(ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow());
 
             if (config.autoMeowEnabled && mc.player != null && !text.getString().contains(mc.player.getGameProfile().name()) && matchText.endsWith("meow")) {
                 new Thread(() -> {
                     safeSleep(random.nextInt(450, 650));
-                    mc.execute(() -> mc.player.networkHandler.sendChatCommand(whatChat + " " + meows.get(random.nextInt(meows.size()))));
+                    mc.execute(() -> mc.player.connection.sendCommand(whatChat + " " + meows.get(random.nextInt(meows.size()))));
                 }).start();
             }
 
             if (config.autoWoofEnabled && mc.player != null && !text.getString().contains(mc.player.getGameProfile().name()) && matchText.endsWith("woof")) {
                 new Thread(() -> {
                     safeSleep(random.nextInt(450, 650));
-                    mc.execute(() -> mc.player.networkHandler.sendChatCommand(whatChat + " " + woofs.get(random.nextInt(woofs.size()))));
+                    mc.execute(() -> mc.player.connection.sendCommand(whatChat + " " + woofs.get(random.nextInt(woofs.size()))));
                 }).start();
             }
 
-            if (config.debug) mc.inGameHud.getChatHud().addMessage(Text.literal(jsonText));
+            if (config.debug) mc.gui.getChat().addClientSystemMessage(Component.literal(jsonText));
 
             if (config.shortChatsEnabled)
                 jsonText = jsonText.replaceFirst(Pattern.quote("§9Party §8\\u003e "), "§7[§9PC§7] ") // works for party chats
@@ -215,7 +213,7 @@ public class KittyMod implements ClientModInitializer {
                 jsonText = jsonText.replaceAll("&([0-9a-fk-or])", "§$1")
                                    .replaceAll("\\\\u0026([0-9a-fk-or])", "§$1");
 
-            return TextCodecs.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(jsonText)).getOrThrow();
+            return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(jsonText)).getOrThrow();
         });
 
 
@@ -229,62 +227,47 @@ public class KittyMod implements ClientModInitializer {
                 }
             }
 
-            if (client.world instanceof ClientWorld world
+            if (client.level instanceof ClientLevel world
                     && config.Glassorite) {
-                for (BlockPos blockPosition : BlockPos.iterate(new Box(40, 169, 36, 50, 206, 45))) {
+                for (BlockPos blockPosition : BlockPos.betweenClosed(new BlockPos(40, 169, 36), new BlockPos(50, 206, 45))) {
                     BlockState state = world.getBlockState(blockPosition);
 
-                    if (state.isOf(Blocks.DIORITE) || state.isOf(Blocks.POLISHED_DIORITE)) {
-                        world.setBlockState(blockPosition, Blocks.GREEN_STAINED_GLASS.getDefaultState());
+                    if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
+                        world.setBlock(blockPosition, Blocks.GREEN_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
 
-                for (BlockPos blockPosition : BlockPos.iterate(new Box(40, 169, 60, 50, 206, 69))) {
+
+                for (BlockPos blockPosition : BlockPos.betweenClosed(new BlockPos(40, 169, 60), new BlockPos(50, 206, 69))) {
                     BlockState state = world.getBlockState(blockPosition);
 
-                    if (state.isOf(Blocks.DIORITE) || state.isOf(Blocks.POLISHED_DIORITE)) {
-                        world.setBlockState(blockPosition, Blocks.YELLOW_STAINED_GLASS.getDefaultState());
+                    if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
+                        world.setBlock(blockPosition, Blocks.YELLOW_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
 
-                for (BlockPos blockPosition : BlockPos.iterate(new Box(95, 169, 60, 110, 206, 69))) {
+                for (BlockPos blockPosition : BlockPos.betweenClosed(new BlockPos(95, 169, 60), new BlockPos(110, 206, 69))) {
                     BlockState state = world.getBlockState(blockPosition);
 
-                    if (state.isOf(Blocks.DIORITE) || state.isOf(Blocks.POLISHED_DIORITE)) {
-                        world.setBlockState(blockPosition, Blocks.PURPLE_STAINED_GLASS.getDefaultState());
+                    if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
+                        world.setBlock(blockPosition, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
 
-                for (BlockPos blockPosition : BlockPos.iterate(new Box(95, 169, 36, 110, 206, 45))) {
+                for (BlockPos blockPosition : BlockPos.betweenClosed(new BlockPos(95, 169, 36), new BlockPos(110, 206, 45))) {
                     BlockState state = world.getBlockState(blockPosition);
 
-                    if (state.isOf(Blocks.DIORITE) || state.isOf(Blocks.POLISHED_DIORITE)) {
-                        world.setBlockState(blockPosition, Blocks.RED_STAINED_GLASS.getDefaultState());
+                    if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
+                        world.setBlock(blockPosition, Blocks.RED_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
             }
         });
-        
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (config.cancelInteractCooldown && client.player != null) client.player.getItemCooldownManager().remove(Registries.ITEM.getId(Items.ENDER_PEARL));
-        });
 	}
 
     private int rainbowTest(CommandContext<FabricClientCommandSource> ctx) {
-        if (MinecraftClient.getInstance() instanceof MinecraftClient mc)
-            mc.inGameHud.getChatHud().addMessage(rainbow("Here's a test rainbow message, nya~"));
-        return 1;
-    }
-
-    private int supportiveMessage(CommandContext<FabricClientCommandSource> ctx) {
-        List<Text> messages = List.of(
-                Text.literal("§7Things§o will§r§7 get better, I promise."),
-                Text.literal("§7Even if you think nobody does, Someone definitely still cares about you."),
-                Text.literal("§7Whenever life gets§c bad§7, it'll always get§a better§7 after."),
-                Text.literal("§7There's always §flight §7at the end of the tunnel."),
-                Text.literal("§7You've got this, even if you don't§o think§r§7 you do now."));
-        if (MinecraftClient.getInstance() instanceof MinecraftClient mc)
-            mc.inGameHud.getChatHud().addMessage(messages.get(random.nextInt(0, messages.size())));
+        if (Minecraft.getInstance() instanceof Minecraft mc)
+            mc.gui.getChat().addClientSystemMessage(rainbow("Here's a test rainbow message, nya~"));
         return 1;
     }
 

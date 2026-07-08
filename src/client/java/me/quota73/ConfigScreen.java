@@ -10,16 +10,15 @@ import dev.lambdaurora.spruceui.widget.SpruceLabelWidget;
 import dev.lambdaurora.spruceui.widget.container.SpruceContainerWidget;
 import dev.lambdaurora.spruceui.widget.container.SpruceOptionListWidget;
 import dev.lambdaurora.spruceui.widget.container.tabbed.SpruceTabbedWidget;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 public class ConfigScreen extends SpruceScreen {
     private final @Nullable Screen parent;
 
     public ConfigScreen(@Nullable Screen parent) {
-        super(Text.literal("KittyMod Settings"));
+        super(Component.literal("KittyMod Settings"));
         this.parent = parent;
     }
 
@@ -28,11 +27,11 @@ public class ConfigScreen extends SpruceScreen {
         super.init();
 
         SpruceTabbedWidget tabbedWidget = new SpruceTabbedWidget(Position.of(this, 0, 4), this.width, this.height - 35 - 4, this.title);
-        tabbedWidget.addTabEntry(Text.literal("Haiii :3"), null, (width, height) -> {
+        tabbedWidget.addTabEntry(Component.literal("Haiii :3"), null, (width, height) -> {
             var container = new SpruceContainerWidget(Position.origin(), width, height);
             container.addChildren((containerWidth, containerHeight, widgetAdder) -> {
                 widgetAdder.accept(new SpruceLabelWidget(Position.of(0, 16),
-                        Text.literal("""
+                        Component.literal("""
                                  Hii!§6 Thank you§f for using§b KittyMod§f <3
                                 \s
                                  I develop this mod in my free time, yada yada yada,§d meow meow meow§f, you know the spiel.
@@ -43,9 +42,9 @@ public class ConfigScreen extends SpruceScreen {
             });
             return container;
         });
-        tabbedWidget.addSeparatorEntry(Text.literal("Features"));
+        tabbedWidget.addSeparatorEntry(Component.literal("Features"));
 
-        tabbedWidget.addTabEntry(Text.literal("Chat"), Text.literal("Features that interact with the chat.").formatted(Formatting.GRAY),
+        tabbedWidget.addTabEntry(Component.literal("Chat"), Component.literal("Features that interact with the chat.").withColor(Color.GRAY),
                 (width, height) -> {
                     var list = new SpruceOptionListWidget(Position.origin(), width, height);
 
@@ -93,7 +92,7 @@ public class ConfigScreen extends SpruceScreen {
                     return list;
                 });
 
-        tabbedWidget.addTabEntry(Text.literal("Visual"), Text.literal("Features that change what you see.").formatted(Formatting.GRAY),
+        tabbedWidget.addTabEntry(Component.literal("Visual"), Component.literal("Features that change what you see.").withColor(Color.GRAY),
                 (width, height) -> {
                     var list = new SpruceOptionListWidget(Position.origin(), width, height);
 
@@ -109,7 +108,7 @@ public class ConfigScreen extends SpruceScreen {
                     return list;
                 });
 
-        tabbedWidget.addTabEntry(Text.literal("Debug"), Text.literal("Quite literally that, it's just debugging options.").formatted(Formatting.GRAY),
+        tabbedWidget.addTabEntry(Component.literal("Debug"), Component.literal("Quite literally that, it's just debugging options.").withColor(Color.GRAY),
                 (width, height) -> {
             var list = new SpruceOptionListWidget(Position.origin(), width, height);
 
@@ -124,9 +123,9 @@ public class ConfigScreen extends SpruceScreen {
 //        tabbedWidget.addTabEntry(Text.literal(""));
 
 
-        this.addDrawableChild(tabbedWidget);
+        this.addRenderableWidget(tabbedWidget);
 
-        this.addDrawableChild(new SpruceButtonWidget(Position.of(this, this.width / 2 - 75, this.height - 29), 150, 20, SpruceTexts.GUI_DONE,
-                btn -> this.client.setScreen(this.parent)).asVanilla());
+        this.addRenderableWidget(new SpruceButtonWidget(Position.of(this, this.width / 2 - 75, this.height - 29), 150, 20, SpruceTexts.GUI_DONE,
+                btn -> this.minecraft.setScreen(this.parent)).asVanilla());
     }
 }

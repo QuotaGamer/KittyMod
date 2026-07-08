@@ -24,15 +24,14 @@
 	],
 	"jars": [
 		{
-			"file": "yumi-mc-foundation-1.0.0-beta.2+26.1.jar"
+			"file": "yumi-mc-foundation-1.1.0+26.1.jar"
 		}, {
-			"file": "spruceui-9.1.0+1.21.11.jar"
+			"file": "spruceui-10.0.0+26.1.jar"
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.17.3",
-		"minecraft": "~1.21.10",
-		"java": ">=21",
-		"fabric-api": "*"
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.1.2",
+		"java": ">=25"
 	}
 }
