@@ -84,7 +84,7 @@ public class KittyMod implements ClientModInitializer {
         return sb.toString();
     }
 
-    public static void safeSleep(int millis) { try { Thread.sleep(millis); } catch (InterruptedException ignored) {} }
+    public static void unsafeSleep(int millis) { try { Thread.sleep(millis); } catch (InterruptedException ignored) {} }
 
 	@Override
 	public void onInitializeClient() {
@@ -131,16 +131,16 @@ public class KittyMod implements ClientModInitializer {
                     || matchText.startsWith("[statue] oruo the omniscient: yikes")) && (!FabricLoader.getInstance().isModLoaded("haruaddon"))) {
                 if (mc.player != null) {
                     new Thread(() -> {
-                        safeSleep(250);
+                        unsafeSleep(250);
                         mc.execute(() -> mc.player.connection.sendCommand("lobby"));
-                        safeSleep(500);
+                        unsafeSleep(500);
                         mc.execute(() -> mc.player.connection.sendCommand("lobby"));
-                        safeSleep(1250);
+                        unsafeSleep(1250);
                         mc.execute(() -> mc.gui.getChat().addClientSystemMessage(Component.literal("§eYour SkyBlock Profile§c§l has been wiped§e as you or a co-op member was determined to be boosting."
                         + "\n§eIf you believe this to be in error, you can contact our support team: §b§nsupport.hypixel.net")));
-                        safeSleep(350);
+                        unsafeSleep(350);
                         mc.execute(() -> mc.player.connection.sendCommand("limbo"));
-                        safeSleep(3500);
+                        unsafeSleep(3500);
                         isBanned = true;
                         banTime = Instant.now().getEpochSecond();
                         mc.player.connection.getConnection().disconnect(Component.literal("§cYou are temporarily banned for §f" + TimeFormat.secondsToFancy(KittyMod.banTime + 2591999 - Instant.now().getEpochSecond()) + "§c from this server!"
@@ -173,14 +173,14 @@ public class KittyMod implements ClientModInitializer {
 
             if (config.autoMeowEnabled && mc.player != null && !text.getString().contains(mc.player.getGameProfile().name()) && matchText.endsWith("meow")) {
                 new Thread(() -> {
-                    safeSleep(random.nextInt(450, 650));
+                    unsafeSleep(random.nextInt(450, 650));
                     mc.execute(() -> mc.player.connection.sendCommand(whatChat + " " + meows.get(random.nextInt(meows.size()))));
                 }).start();
             }
 
             if (config.autoWoofEnabled && mc.player != null && !text.getString().contains(mc.player.getGameProfile().name()) && matchText.endsWith("woof")) {
                 new Thread(() -> {
-                    safeSleep(random.nextInt(450, 650));
+                    unsafeSleep(random.nextInt(450, 650));
                     mc.execute(() -> mc.player.connection.sendCommand(whatChat + " " + woofs.get(random.nextInt(woofs.size()))));
                 }).start();
             }

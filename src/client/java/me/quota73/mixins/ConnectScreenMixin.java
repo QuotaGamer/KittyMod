@@ -36,7 +36,7 @@ public class ConnectScreenMixin {
                     Component.literal("Cancel")
             ));
             new Thread(() -> {
-                KittyMod.safeSleep(KittyMod.random.nextInt(350, 650));
+                KittyMod.unsafeSleep(KittyMod.random.nextInt(350, 650));
                 minecraft.execute(() -> minecraft.setScreen(new DisconnectedScreen(
                         new JoinMultiplayerScreen(new TitleScreen()),
                         Component.literal("Connection Lost"),
