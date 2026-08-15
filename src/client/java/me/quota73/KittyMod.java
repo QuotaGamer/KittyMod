@@ -135,10 +135,10 @@ public class KittyMod implements ClientModInitializer {
                         mc.execute(() -> mc.player.connection.sendCommand("lobby"));
                         unsafeSleep(500);
                         mc.execute(() -> mc.player.connection.sendCommand("lobby"));
-                        unsafeSleep(1250);
+                        unsafeSleep(350);
                         mc.execute(() -> mc.gui.getChat().addClientSystemMessage(Component.literal("§eYour SkyBlock Profile§c§l has been wiped§e as you or a co-op member was determined to be boosting."
                         + "\n§eIf you believe this to be in error, you can contact our support team: §b§nsupport.hypixel.net")));
-                        unsafeSleep(350);
+                        unsafeSleep(1250);
                         mc.execute(() -> mc.player.connection.sendCommand("limbo"));
                         unsafeSleep(3500);
                         isBanned = true;
