@@ -118,7 +118,7 @@ public class KittyMod implements ClientModInitializer {
                     .then(ClientCommands.literal("tests")
                             .then(ClientCommands.literal("RainbowMessage").executes(this::rainbowTest)))
                     .then(ClientCommands.literal("config").executes((ctx) -> {
-                        mc.execute(() -> mc.setScreen(new ConfigScreen(mc.screen)));
+                        mc.execute(() -> mc.setScreenAndShow(new ConfigScreen(mc.gui.screen())));
                         return 1;
                     }))
             ));
@@ -136,7 +136,7 @@ public class KittyMod implements ClientModInitializer {
                         unsafeSleep(500);
                         mc.execute(() -> mc.player.connection.sendCommand("lobby"));
                         unsafeSleep(350);
-                        mc.execute(() -> mc.gui.getChat().addClientSystemMessage(Component.literal("§eYour SkyBlock Profile§c§l has been wiped§e as you or a co-op member was determined to be boosting."
+                        mc.execute(() -> mc.gui.hud.getChat().addClientSystemMessage(Component.literal("§eYour SkyBlock Profile§c§l has been wiped§e as you or a co-op member was determined to be boosting."
                         + "\n§eIf you believe this to be in error, you can contact our support team: §b§nsupport.hypixel.net")));
                         unsafeSleep(1250);
                         mc.execute(() -> mc.player.connection.sendCommand("limbo"));
@@ -185,7 +185,7 @@ public class KittyMod implements ClientModInitializer {
                 }).start();
             }
 
-            if (config.debug) mc.gui.getChat().addClientSystemMessage(Component.literal(jsonText));
+            if (config.debug) mc.gui.hud.getChat().addClientSystemMessage(Component.literal(jsonText));
 
             if (config.shortChatsEnabled)
                 jsonText = jsonText.replaceFirst(Pattern.quote("§9Party §8\\u003e "), "§7[§9PC§7] ") // works for party chats
@@ -213,6 +213,8 @@ public class KittyMod implements ClientModInitializer {
                 jsonText = jsonText.replaceAll("&([0-9a-fk-or])", "§$1")
                                    .replaceAll("\\\\u0026([0-9a-fk-or])", "§$1");
 
+
+
             return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(jsonText)).getOrThrow();
         });
 
@@ -233,7 +235,7 @@ public class KittyMod implements ClientModInitializer {
                     BlockState state = world.getBlockState(blockPosition);
 
                     if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
-                        world.setBlock(blockPosition, Blocks.GREEN_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
+                        world.setBlock(blockPosition, Blocks.STAINED_GLASS.green().defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
 
@@ -242,7 +244,7 @@ public class KittyMod implements ClientModInitializer {
                     BlockState state = world.getBlockState(blockPosition);
 
                     if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
-                        world.setBlock(blockPosition, Blocks.YELLOW_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
+                        world.setBlock(blockPosition, Blocks.STAINED_GLASS.yellow().defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
 
@@ -250,7 +252,7 @@ public class KittyMod implements ClientModInitializer {
                     BlockState state = world.getBlockState(blockPosition);
 
                     if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
-                        world.setBlock(blockPosition, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
+                        world.setBlock(blockPosition, Blocks.STAINED_GLASS.purple().defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
 
@@ -258,7 +260,7 @@ public class KittyMod implements ClientModInitializer {
                     BlockState state = world.getBlockState(blockPosition);
 
                     if (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE)) {
-                        world.setBlock(blockPosition, Blocks.RED_STAINED_GLASS.defaultBlockState(), Block.UPDATE_IMMEDIATE);
+                        world.setBlock(blockPosition, Blocks.STAINED_GLASS.red().defaultBlockState(), Block.UPDATE_IMMEDIATE);
                     }
                 }
             }
@@ -267,7 +269,7 @@ public class KittyMod implements ClientModInitializer {
 
     private int rainbowTest(CommandContext<FabricClientCommandSource> ctx) {
         if (Minecraft.getInstance() instanceof Minecraft mc)
-            mc.gui.getChat().addClientSystemMessage(rainbow("Here's a test rainbow message, nya~"));
+            mc.gui.hud.getChat().addClientSystemMessage(rainbow("Here's a test rainbow message, nya~"));
         return 1;
     }
 

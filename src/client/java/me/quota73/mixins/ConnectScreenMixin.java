@@ -29,7 +29,7 @@ public class ConnectScreenMixin {
         if ((host.equalsIgnoreCase("hypixel.net") || host.equalsIgnoreCase("mc.hypixel.net")) && KittyMod.isBanned) {
             ci.cancel();
 
-            minecraft.setScreen(new DisconnectedScreen(
+            minecraft.setScreenAndShow(new DisconnectedScreen(
                     new JoinMultiplayerScreen(new TitleScreen()),
                     Component.literal("Connecting to the server..."),
                     Component.empty(),
@@ -37,7 +37,7 @@ public class ConnectScreenMixin {
             ));
             new Thread(() -> {
                 KittyMod.unsafeSleep(KittyMod.random.nextInt(350, 650));
-                minecraft.execute(() -> minecraft.setScreen(new DisconnectedScreen(
+                minecraft.execute(() -> minecraft.setScreenAndShow(new DisconnectedScreen(
                         new JoinMultiplayerScreen(new TitleScreen()),
                         Component.literal("Connection Lost"),
                         Component.literal("§cYou are temporarily banned for §f" + TimeFormat.secondsToFancy(KittyMod.banTime + 2591999 - Instant.now().getEpochSecond()) + "§c from this server!"
